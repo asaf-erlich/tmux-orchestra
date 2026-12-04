@@ -94,12 +94,13 @@ shown in the first row:
 
 - **Do:** use `ctrl+b` or `F12` as the prefix. Try `F2`/`F3`/`F4` (new, previous,
   next tab), `alt+left`/`alt+right`, `shift+arrows` to move between panes,
-  `alt+shift+arrows` to resize, `ctrl+F2`/`shift+F2` to split, `F6` to detach, `F8` to
+  `alt+shift+arrows` to resize, `ctrl+F2`/`shift+F2` to split, `ctrl+F3`/`ctrl+F4` (or
+  `prefix {` / `prefix }`) to swap a pane with its neighbour, `F6` to detach, `F8` to
   rename, `shift+F11` to zoom, `ctrl+shift+left/right` to move a tab.
 - **See:** the tmux and byobu keys work with no relearning. The mapping and its
   origin for each binding are commented in `config.toml`.
-- **Not ported:** synchronize-panes, list-clients, pane swap, next-layout and
-  send-to-all have no herdr equivalent.
+- **Not ported:** synchronize-panes, list-clients, next-layout and send-to-all have no
+  herdr equivalent.
 
 ---
 
