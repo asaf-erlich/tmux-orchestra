@@ -73,9 +73,11 @@ Other settings: `[ui.toast] delivery = "herdr"`, `[ui.sound] enabled = false`,
 
 Keybindings, ported from `~/.tmux.conf` and `~/.byobu/keybindings.tmux`: prefix is
 `ctrl+b` or `f12`; F-keys and Alt-arrows for tab and pane navigation (see the file for
-the full table with the tmux/byobu origin of each binding). Not portable and dropped:
-synchronize-panes, list-clients, refresh-client, pane swap, next-layout, send-to-all,
-tmux-resurrect/continuum (herdr restores sessions itself).
+the full table with the tmux/byobu origin of each binding). Pane swap is ported too:
+`ctrl+f3` / `ctrl+f4` or `prefix+{` / `prefix+}` swap the pane with the previous / next
+one (byobu C-F3/C-F4 and tmux defaults). Not portable and dropped: synchronize-panes,
+list-clients, refresh-client, next-layout, send-to-all, tmux-resurrect/continuum
+(herdr restores sessions itself).
 
 ## `~/.zshrc` (shell side, only when run inside herdr)
 
