@@ -16,6 +16,11 @@ All of them are on the `fix-pane-exists` branch.
   herdr keeps owning agent state. `hooks/herdr/README.md` documents the hooks,
   the matching `config.toml` and `~/.zshrc` setup, and parity with the tmux
   sidebar.
+- **herdr space rows follow focus and show the tab count.**
+  `hooks/herdr/workspace-meta.py` subscribes to herdr's socket events and sets
+  `ws_repobranch` (repo:branch of the focused pane) and `ws_tabs` (`⧉ N`) on every
+  workspace, on each focus, tab or pane event and every 15 s. It replaces a zsh
+  `precmd` hook that only updated when some pane drew a prompt.
 - **Background rows show how long the work has run.** The health check's one
   `ps` now also reads `etime`; when the oldest running `sh -c` / task process
   under Claude is at least 10 minutes old (`ORCHESTRA_BG_AGE_MIN`), the row
