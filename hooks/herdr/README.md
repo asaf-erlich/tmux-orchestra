@@ -14,6 +14,7 @@ Terminology: tmux session = herdr workspace, tmux window = tab, pane = pane.
 |---|---|
 | `claude-session-meta.sh` | Claude Code hook. Reads the event JSON on stdin and reports pane metadata tokens to herdr (`herdr pane report-metadata --source orchestra`). Display only; herdr owns agent state. No-op outside herdr (`HERDR_ENV`, `HERDR_PANE_ID`). |
 | `age-ticker.sh` | One shared background loop per herdr server (started by the hook, 30 s interval, `ORCHESTRA_AGE_INTERVAL`). Recomputes the `age` token (`now`, `5m`, `3h`, `2d`, `6w`) for every non-working pane from its `finished` epoch token, because herdr cannot recompute tokens itself. Exits after 3 failed `herdr pane list` calls. Needs `jq`. |
+| `workspace-meta.py` | One shared python3 process per herdr server (started by the hook). Subscribes to herdr's socket API (`events.subscribe`: tab, pane and workspace focus, create and close events) and writes two workspace tokens, source `orchestra-ws`: `ws_repobranch` (`repo:branch` of the workspace's focused pane, from its cwd) and `ws_tabs` (`⧉ N`). Also refreshes every 15 s (`ORCHESTRA_WS_INTERVAL`), because `git switch` fires no event. Exits when herdr closes the socket. `--once` does a single refresh. |
 
 Buckets in `age-ticker.sh` match `age_text` in `lib/render.sh`. The background-task
 filter in the Stop branch must stay in sync with `RUNNING_TASKS` in
@@ -52,7 +53,7 @@ Layout and state:
 
 ```toml
 [ui.sidebar.spaces]
-rows = [["state_icon", "workspace"], ["$repobranch", "git_status"]]
+rows = [["state_icon", "workspace", "$ws_tabs"], ["$ws_repobranch", "git_status"]]
 
 [ui.sidebar.agents]
 rows = [["state_icon", "$state", "$repo", "tab", "$age"],
@@ -65,7 +66,9 @@ rows = [["state_icon", "$state", "$repo", "tab", "$age"],
 - Row 2: `$session` (`∅ cleared` / `∅ empty session`) and `$prompt` (`❯ last prompt`),
   same idea as the tmux sidebar's activity row.
 - Row 3: Claude's own session title, so same-named agents are distinguishable.
-- Spaces rows show `repo:branch` of the most recently active pane.
+- Spaces rows show the tab count (`⧉ 3`) after the workspace name and the `repo:branch`
+  of the workspace's focused pane (for a workspace you are not in, the first pane of its
+  active tab). Both come from `workspace-meta.py`.
 
 Other settings: `[ui.toast] delivery = "herdr"`, `[ui.sound] enabled = false`,
 `status_indicators = "symbols"`, `sidebar_width = 40`, `sidebar_max_width = 90`,
@@ -85,9 +88,11 @@ list-clients, refresh-client, next-layout, send-to-all, tmux-resurrect/continuum
   between repos but leaves hand-set names alone: it only renames when the label is
   numeric (the default) or equals the name it set last (remembered in
   `$TMPDIR/herdr-autotab-<tab id>`).
-- `_herdr_report_repobranch` (precmd hook): reports `repobranch=<repo>:<branch>` as
-  workspace metadata (`--source zsh-repobranch`) for the spaces rows. Shared by every
-  pane in the workspace; the most recent prompt wins. Cleared outside a git repo.
+
+The `precmd` hook that used to report `repo:branch` is gone: it fired only when a prompt
+drew in any pane of the workspace, so a background tab could overwrite it and focusing
+a tab never updated it. `workspace-meta.py` replaced it (above); `~/.zshrc` now holds
+only the tab-rename hook.
 
 ## Feature parity with the tmux sidebar
 

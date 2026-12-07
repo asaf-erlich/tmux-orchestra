@@ -24,13 +24,18 @@ start `claude` in each. Keep the sidebar open (it is 40 columns wide and grows t
 - **How:** a `chpwd` hook in `~/.zshrc` calls `herdr tab rename`. It only renames
   numeric labels or names it set itself.
 
-## 2. Workspaces show `repo:branch`
+## 2. Workspaces show the focused repo, branch and tab count
 
-- **Do:** in a workspace, `git switch` to another branch and press Enter.
-- **See:** the second line of the workspace row in the sidebar shows
-  `repo:branch`, next to the git status.
-- **How:** a `precmd` hook reports a `repobranch` workspace token
-  (`herdr workspace report-metadata`); `[ui.sidebar.spaces]` renders it.
+- **Do:** click between tabs, agents and workspaces. Open a tab, then close it. In a
+  shell, `git switch` to another branch.
+- **See:** the workspace row shows `⧉ N` (its tab count) and a second line with the
+  `repo:branch` of whatever you focused. It follows each click within about a second;
+  a branch switch shows up within 15 seconds.
+- **How:** `workspace-meta.py` subscribes to herdr's socket API for focus, tab and pane
+  events, looks up the focused pane's directory, and reports `ws_repobranch` and
+  `ws_tabs` workspace tokens that `[ui.sidebar.spaces]` renders. Nothing in `~/.zshrc`.
+  The earlier version used a zsh `precmd` hook, which only fired when a prompt drew
+  in any pane (so a background tab could overwrite it, and focus never updated it).
 
 ## 3. Every agent row tells you who, where and how long
 
@@ -127,7 +132,8 @@ shown in the first row:
 2. Register `hooks/herdr/claude-session-meta.sh` in `~/.claude/settings.json` on
    `SessionStart`, `UserPromptSubmit`, `Stop`, `StopFailure` and `PreCompact`
    (`"command": "sh <path>/claude-session-meta.sh", "timeout": 10`).
-3. Optional: add the two `chpwd` / `precmd` blocks from the README to `~/.zshrc`.
+3. Optional: add the `chpwd` tab-rename block from the README to `~/.zshrc`.
+   `workspace-meta.py` starts itself from the same hook (needs `python3`).
 
 ## Compared with the tmux sidebar
 
