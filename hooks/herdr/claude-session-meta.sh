@@ -19,9 +19,17 @@ start_ticker() {
 	nohup sh "$(dirname "$0")/age-ticker.sh" >/dev/null 2>&1 </dev/null &
 }
 
+# One shared workspace-token process per herdr server (see workspace-meta.py).
+start_ws_meta() {
+	command -v python3 >/dev/null 2>&1 || return 0
+	pgrep -f 'workspace-meta\.py' >/dev/null 2>&1 && return 0
+	nohup python3 -I "$(dirname "$0")/workspace-meta.py" >/dev/null 2>&1 </dev/null &
+}
+
 case "$event" in
 SessionStart)
 	start_ticker
+	start_ws_meta
 	case "$source" in
 	clear) meta --token 'session=∅ cleared' ;;
 	startup | "") meta --token 'session=∅ empty session' ;;
