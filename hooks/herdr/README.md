@@ -70,6 +70,13 @@ rows = [["state_icon", "$state", "$repo", "tab", "$age"],
   of the workspace's focused pane (for a workspace you are not in, the first pane of its
   active tab). Both come from `workspace-meta.py`.
 
+Agent panel order: `agent_panel_sort = "priority"` (under `[ui]`). herdr's native
+attention queue replaces the default grouping by space, so agents that need you rise
+to the top without any hook or timer. It is not a strict recency order; herdr has no
+such setting, and getting one would mean reordering workspaces or tabs through the API,
+which shuffles workspace numbers. `agent_panel_scope = "current"` (not set) would show
+only the current workspace's agents.
+
 Other settings: `[ui.toast] delivery = "herdr"`, `[ui.sound] enabled = false`,
 `status_indicators = "symbols"`, `sidebar_width = 40`, `sidebar_max_width = 90`,
 `theme = "terminal"` with `auto_switch = false`, `onboarding = false`.
